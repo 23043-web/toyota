@@ -31,7 +31,7 @@ export default function LoginPage() {
           <p className="max-w-xs text-lg leading-relaxed text-[var(--machine-200)]">
             Chaque problème signalé est une occasion d’améliorer la ligne.
           </p>
-          <AndonLamps active="run" className="hidden w-36 border border-[var(--andon-off)] md:flex" />
+          <AndonLamps active="run" className="hidden w-36 border border-(--andon-off) md:flex" />
         </section>
 
         <section aria-labelledby="titre-connexion" className="p-6 sm:p-10">

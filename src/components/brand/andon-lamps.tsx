@@ -36,7 +36,7 @@ export function AndonLamps({ active, animated = false, size = "md", className = 
               aria-hidden="true"
               style={animated ? { animationDelay: `${300 + index * 380}ms` } : undefined}
               className={`block shrink-0 rounded-full ${sizing.lamp} ${
-                lit ? `${lamp.color} ${animated ? "lamp" : ""}` : "bg-[var(--andon-off)]"
+                lit ? `${lamp.color} ${animated ? "lamp" : ""}` : "bg-(--andon-off)"
               }`}
             />
             <span className={`font-medium text-machine-100 ${sizing.label}`}>
