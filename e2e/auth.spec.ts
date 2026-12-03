@@ -17,3 +17,21 @@ test("an empty login form shows actionable errors and focuses the e-mail field",
   await expect(email).toBeFocused();
   await expect(page.getByText("Saisissez votre mot de passe.")).toBeVisible();
 });
+
+test.describe("against the real Supabase project", () => {
+  test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL, "Supabase is not configured in this environment");
+
+  test("wrong credentials are refused with a clear message and no redirect", async ({ page }) => {
+    await page.goto("/login?next=%2Fdashboard");
+    await page.getByLabel("Adresse e-mail").fill("personne@exemple.invalid");
+    await page.getByLabel("Mot de passe").fill("mauvais-mot-de-passe");
+    await page.getByRole("button", { name: "Se connecter" }).click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Adresse e-mail ou mot de passe incorrect." }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByLabel("Adresse e-mail")).toHaveValue("personne@exemple.invalid");
+    await expect(page.getByLabel("Mot de passe")).toBeFocused();
+  });
+});
