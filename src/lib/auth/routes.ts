@@ -19,11 +19,23 @@ export function isGuestOnlyPath(pathname: string): boolean {
 }
 
 /**
+ * Browsers strip tabs and line breaks from URLs, so `/\t/evil.example`
+ * would be followed as `//evil.example`. Any C0 control or DEL is rejected.
+ */
+function hasControlCharacter(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/**
  * Only same-origin relative paths are accepted as post-login destinations,
  * which prevents open redirects such as `?next=//evil.example`.
  */
 export function safeNextPath(next: unknown): string {
-  if (typeof next !== "string") return DEFAULT_AFTER_LOGIN;
+  if (typeof next !== "string" || hasControlCharacter(next)) return DEFAULT_AFTER_LOGIN;
   const isRelative = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\");
   if (!isRelative || isGuestOnlyPath(next.split("?")[0])) return DEFAULT_AFTER_LOGIN;
   return next;
