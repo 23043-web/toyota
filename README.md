@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KaizenFlow
 
-## Getting Started
+Application web réalisée pendant la **Nuit de l'Info 2026**, développée selon les principes du Toyota Production System (défi « Développez façon TPS — Sécurité, Qualité, Kaizen »).
 
-First, run the development server:
+> Le périmètre fonctionnel sera défini par le sujet national, dès sa publication. Voir [docs/NATIONAL_REQUIREMENTS.md](docs/NATIONAL_REQUIREMENTS.md).
 
+## Stack
+Next.js 16 (App Router, TypeScript strict) · Tailwind CSS 4 · Supabase (PostgreSQL, Auth) · Zod · Vitest + `@vitest/coverage-v8` · Playwright · GitHub Actions · SonarCloud · Vercel
+
+## Démarrage
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env.local   # puis renseigner les valeurs Supabase
+npm run dev                  # http://localhost:3000
 ```
+Node.js ≥ 22.12 requis.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Qualité
+| Commande | Rôle |
+|----------|------|
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Génération des types de routes + `tsc --noEmit` |
+| `npm test` | Tests unitaires et composants (Vitest) |
+| `npm run test:coverage` | Tests + rapport `coverage/lcov.info` |
+| `npm run test:e2e` | Tests bout en bout (Playwright) |
+| `npm run check` | Lint, types, tests + couverture, build |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+- [Architecture](docs/ARCHITECTURE.md)
+- [Système visuel](docs/DESIGN_SYSTEM.md)
+- [Stratégie de test](docs/TESTING_STRATEGY.md)
+- [CI/CD](docs/CI_CD.md)
+- [Sécurité](docs/SECURITY.md)
+- [Conformité Toyota](docs/TOYOTA_COMPLIANCE.md)
+- [Organisation de l'équipe](docs/TEAM_WORKFLOW.md)
+- [Exigences du sujet national](docs/NATIONAL_REQUIREMENTS.md)
