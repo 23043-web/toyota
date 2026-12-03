@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install --with-deps chromium",
     "audit": "npm audit --audit-level=high",
     "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build"
   },
