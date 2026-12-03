@@ -56,6 +56,8 @@
   --color-machine-900: var(--machine-900);
   --color-machine-700: var(--machine-700);
   --color-machine-500: var(--machine-500);
+  --color-machine-200: var(--machine-200);
+  --color-machine-100: var(--machine-100);
   --color-stop: var(--andon-stop);
   --color-warn: var(--andon-warn);
   --color-run: var(--andon-run);

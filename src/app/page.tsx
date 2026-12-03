@@ -18,7 +18,7 @@ export default function Home() {
             <ButtonLink href="/login">Se connecter</ButtonLink>
           </div>
         </section>
-        <AndonLamps animated className="w-40 self-center justify-self-start md:justify-self-end" />
+        <AndonLamps animated size="lg" className="w-56 self-center justify-self-start md:justify-self-end" />
       </div>
     </main>
   );

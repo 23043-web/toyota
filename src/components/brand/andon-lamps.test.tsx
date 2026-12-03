@@ -28,6 +28,17 @@ describe("AndonLamps", () => {
     expect(screen.getByText("(actif)", { exact: false }).closest("li")).toHaveTextContent("Alerte");
   });
 
+  it("keeps lamp labels in the light text colour so they read on the dark panel", () => {
+    render(<AndonLamps />);
+    expect(screen.getByText("Arrêt")).toHaveClass("text-machine-100");
+  });
+
+  it("offers a large size for the hero display", () => {
+    const { container } = render(<AndonLamps size="lg" />);
+    expect(lampDots(container)[0]).toHaveClass("size-12");
+    expect(screen.getByText("Marche")).toHaveClass("text-xl");
+  });
+
   it("staggers ignition only when animated", () => {
     const { container, rerender } = render(<AndonLamps />);
     expect(lampDots(container)[1].style.animationDelay).toBe("");
