@@ -9,7 +9,7 @@ import { signOut } from "../login/actions";
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 function HeaderSkeleton() {
-  return <div aria-hidden="true" className="h-[68px] border-b-2 border-machine-900 bg-machine-900" />;
+  return <div aria-hidden="true" className="h-17 border-b-2 border-machine-900 bg-machine-900" />;
 }
 
 /** Defense in depth: the proxy already guards this route, the page re-checks the session. */
