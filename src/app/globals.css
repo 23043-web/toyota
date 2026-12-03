@@ -1,26 +1,115 @@
 @import "tailwindcss";
 
+/*
+ * KaizenFlow design tokens — "atelier" palette.
+ * Dominant: machine-tool green (the RAL 6011 family painted on factory machines).
+ * Accents: the three andon lamps. Each accent carries a status meaning; never decorative.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --machine-900: #1c2b23;
+  --machine-700: #2f4a3c;
+  --machine-500: #4f6f5e;
+  --machine-200: #c9d6cc;
+  --machine-100: #e2e9e3;
+  --machine-50: #f1f5f1;
+  --ink: #15201a;
+  --ink-soft: #3d4d43;
+  --card: #fbfcf9;
+
+  --andon-stop: #c8102e;
+  --andon-warn: #f2a900;
+  --andon-run: #1f9d55;
+  --andon-off: #3a4a40;
+
+  --background: var(--machine-100);
+  --foreground: var(--ink);
+  --surface: var(--card);
+  --muted: var(--ink-soft);
+  --line: var(--machine-200);
+  --brand: var(--machine-700);
+  --on-brand: #f6f9f6;
+  --focus: var(--andon-warn);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121b16;
+    --foreground: #e6ede7;
+    --surface: #1a2620;
+    --muted: #a9b9ae;
+    --line: #2c3d33;
+    --brand: #7fa38f;
+    --on-brand: #0f1712;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-machine-900: var(--machine-900);
+  --color-machine-700: var(--machine-700);
+  --color-machine-500: var(--machine-500);
+  --color-stop: var(--andon-stop);
+  --color-warn: var(--andon-warn);
+  --color-run: var(--andon-run);
+  --font-sans: var(--font-archivo), ui-sans-serif, sans-serif;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  /* Painted-floor texture: a faint 48px layout grid, like the marked bays of a shop floor. */
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Condensed signage width for display type (Archivo variable width axis). */
+.type-signage {
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+/* Floor-marking tape: yellow/black hazard stripe used only to mark a boundary. */
+.hazard-tape {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--andon-warn) 0 14px,
+    var(--machine-900) 14px 28px
+  );
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The one orchestrated moment: andon lamps light in sequence on load. */
+@keyframes lamp-on {
+  from {
+    background-color: var(--andon-off);
+    box-shadow: none;
+  }
+}
+
+.lamp {
+  animation: lamp-on 420ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp {
+    animation: none;
+  }
 }
