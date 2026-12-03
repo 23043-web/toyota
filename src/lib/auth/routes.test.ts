@@ -34,8 +34,21 @@ describe("safeNextPath", () => {
     ["login loop", "/login?next=/login"],
     ["missing value", null],
     ["non-string value", 42],
+    ["tab hiding a protocol-relative URL", "/\t/evil.example"],
+    ["line feed hiding a protocol-relative URL", "/\n/evil.example"],
+    ["carriage return hiding a protocol-relative URL", "/\r/evil.example"],
+    ["NUL byte", "/dashboard\u0000"],
+    ["DEL character", "/dashboard\u007f"],
   ])("falls back to the dashboard for a %s", (_label, value) => {
     expect(safeNextPath(value)).toBe("/dashboard");
+  });
+
+  it("keeps percent-encoded characters, which browsers do not decode in the path", () => {
+    expect(safeNextPath("/dashboard?q=a%09b")).toBe("/dashboard?q=a%09b");
+  });
+
+  it("keeps non-ASCII characters in a relative path", () => {
+    expect(safeNextPath("/dashboard?équipe=nuit")).toBe("/dashboard?équipe=nuit");
   });
 });
 
