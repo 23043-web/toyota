@@ -97,5 +97,5 @@ export function InkDust({ density = 110, className = '' }: { density?: number; c
     };
   }, [density]);
 
-  return <canvas ref={canvasRef} className={`pointer-events-none h-full w-full ${className}`} aria-hidden="true" />;
+  return <canvas ref={canvasRef} className={`pointer-events-none h-full w-full ${className}`} aria-hidden="true" tabIndex={-1} />;
 }

@@ -112,7 +112,7 @@ export function Entrance({ onEntered }: { onEntered: (route: MuseumRoute) => voi
       aria-label="Entrée du musée"
     >
       {webglOk ? (
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" tabIndex={-1} />
       ) : (
         <div
           className="absolute inset-0 bg-[linear-gradient(180deg,#eff3f8_0%,#dfe6ef_60%,#ccd6e4_100%)]"

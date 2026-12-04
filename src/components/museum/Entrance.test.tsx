@@ -45,6 +45,7 @@ describe('Entrance', () => {
     })
     const { unmount } = render(<Entrance onEntered={done} />)
     await waitFor(() => expect(door.construct).toHaveBeenCalledOnce())
+    expect(document.querySelector('canvas')).toHaveAttribute('tabindex', '-1')
 
     fireEvent.resize(window)
     fireEvent.pointerMove(window, { clientX: window.innerWidth, clientY: 0 })
