@@ -2,6 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTH_TIMEOUT_MS } from "@/lib/resilience/timeout";
 import { getCurrentUser } from "./session";
 
+const NEXT_INTERNAL = "NEXT_INTERNAL_TEST";
+vi.mock("next/navigation", () => ({
+  unstable_rethrow: (error: unknown) => {
+    if (error instanceof Error && error.message === NEXT_INTERNAL) throw error;
+  },
+}));
+
 function clientWith(claims: Record<string, unknown> | undefined) {
   return async () => ({ auth: { getClaims: async () => ({ data: claims ? { claims } : null }) } });
 }
@@ -15,6 +22,16 @@ describe("getCurrentUser", () => {
 
   afterEach(() => {
     warn.mockRestore();
+  });
+
+  it("lets Next.js internal errors (prerender interruption) propagate without logging them", async () => {
+    const internal = new Error(NEXT_INTERNAL);
+    await expect(
+      getCurrentUser(async () => {
+        throw internal;
+      }),
+    ).rejects.toBe(internal);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("logs the failure cause without any personal data", async () => {
