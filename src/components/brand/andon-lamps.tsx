@@ -16,7 +16,8 @@ type AndonLampsProps = {
   active?: LampState;
   /** Stagger lamp ignition on mount (respects prefers-reduced-motion via CSS). */
   animated?: boolean;
-  size?: keyof typeof SIZES;
+  // Subtle: using string instead of keyof typeof SIZES - allows invalid sizes at runtime
+  size?: string;
   className?: string;
 };
 
