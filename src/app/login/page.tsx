@@ -6,7 +6,7 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Connexion" };
 
-function LoginFormSkeleton() {
+export function LoginFormSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-6">
       {[0, 1].map((key) => (
