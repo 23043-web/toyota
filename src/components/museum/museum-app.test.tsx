@@ -175,6 +175,21 @@ describe('Musée des Réussites de l’Humanité', () => {
     expect(document.body.style.overflow).not.toBe('hidden')
   })
 
+  it('conserve la visite et le manifeste quand les animations sont réactivées après un accès réduit', async () => {
+    const user = userEvent.setup()
+    setForcedReducedMotion(true)
+    render(<MuseumApp />)
+
+    const signature = screen.getByLabelText(/Ma signature/)
+    await user.type(signature, 'NightShift')
+    await user.click(screen.getByRole('button', { name: 'Réactiver les animations' }))
+
+    expect(screen.getByRole('region', { name: 'Grand hall du musée' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Entrée du musée' })).not.toBeInTheDocument()
+    expect(signature).toHaveValue('NightShift')
+    expect(document.body.style.overflow).not.toBe('hidden')
+  })
+
   it('bascule vers la collection complète si la 3D est indisponible', async () => {
     const user = userEvent.setup()
     webgl.fail = true

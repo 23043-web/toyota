@@ -92,6 +92,16 @@ test('la visite guidée se pilote et se ferme au clavier', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: /étape/ })).toHaveCount(0)
 })
 
+test('réactiver les animations après un accès réduit ne rouvre pas les portes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openMuseum(page)
+  await page.getByRole('button', { name: 'Réactiver les animations' }).click()
+
+  await expect(page.getByRole('region', { name: 'Grand hall du musée' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Entrée du musée' })).toHaveCount(0)
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
+})
+
 test('le lien d’évitement est le premier arrêt clavier', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
