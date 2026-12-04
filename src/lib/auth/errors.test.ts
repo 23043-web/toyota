@@ -15,6 +15,34 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage({ status: 429 })).toMatch(/Trop de tentatives/);
   });
 
+  it("lets a known code win over the HTTP status", () => {
+    expect(authErrorMessage({ code: "invalid_credentials", status: 429 })).toBe(
+      "Adresse e-mail ou mot de passe incorrect.",
+    );
+  });
+
+  it("falls back to the rate-limit message for an unknown code with status 429", () => {
+    expect(authErrorMessage({ code: "new_server_code", status: 429 })).toMatch(/Trop de tentatives/);
+  });
+
+  it("matches codes exactly, without case folding", () => {
+    expect(authErrorMessage({ code: "INVALID_CREDENTIALS" })).toMatch(/Connexion impossible/);
+  });
+
+  it.each([{}, { code: "" }, { status: 500 }])("returns the generic message for %j", (error) => {
+    expect(authErrorMessage(error)).toBe(
+      "Connexion impossible pour le moment. Vérifiez votre réseau puis réessayez.",
+    );
+  });
+
+  it.each(["toString", "constructor", "__proto__", "hasOwnProperty"])(
+    "returns a French message, not an inherited property, for the code %s",
+    (code) => {
+      expect(authErrorMessage({ code })).toMatch(/Connexion impossible/);
+      expect(authErrorMessage({ code, status: 429 })).toMatch(/Trop de tentatives/);
+    },
+  );
+
   it("never leaks unknown server messages", () => {
     const message = authErrorMessage({ code: "weird", message: "stack trace at db.internal" });
     expect(message).not.toMatch(/db\.internal/);

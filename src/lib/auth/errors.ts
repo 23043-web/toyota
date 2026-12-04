@@ -15,7 +15,9 @@ const MESSAGES_BY_CODE: Record<string, string> = {
  * and what to do next. Never echoes raw server messages to the user.
  */
 export function authErrorMessage(error: AuthErrorLike): string {
-  const known = error.code ? MESSAGES_BY_CODE[error.code] : undefined;
+  // Own keys only: a code such as "toString" must not resolve to Object.prototype members.
+  const known =
+    error.code && Object.hasOwn(MESSAGES_BY_CODE, error.code) ? MESSAGES_BY_CODE[error.code] : undefined;
   if (known) return known;
   if (error.status === 429) return RATE_LIMITED;
   return "Connexion impossible pour le moment. Vérifiez votre réseau puis réessayez.";
