@@ -49,6 +49,22 @@ describe("parsePublicEnv", () => {
     },
   );
 
+  it("accepts the project origin with a trailing slash", () => {
+    const env = parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_URL: "https://abcd.supabase.co/" });
+    expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe("https://abcd.supabase.co/");
+  });
+
+  // supabase-js resolves "rest/v1" against this URL: a path would give ".../rest/v1/rest/v1".
+  it.each([
+    "https://abcd.supabase.co/rest/v1",
+    "https://abcd.supabase.co?apikey=1",
+    "https://abcd.supabase.co/#top",
+  ])("rejects %s because the Supabase URL must be the project origin only", (url) => {
+    expect(() => parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_URL: url })).toThrow(
+      /NEXT_PUBLIC_SUPABASE_URL: .*without a path/,
+    );
+  });
+
   it("accepts a key of exactly 20 characters and rejects 19", () => {
     const withKey = (key: string) => () =>
       parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key });
