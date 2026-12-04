@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { isReducedMotion, subscribeReducedMotion } from '../../lib/motion';
+import { createRandom } from '../../lib/random';
 
 /**
  * InkDust — black dust motes drifting in daylight.
@@ -23,14 +24,15 @@ export function InkDust({ density = 110, className = '' }: { density?: number; c
     let reduced = isReducedMotion();
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
+    const random = createRandom(2046);
     const motes = Array.from({ length: density }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 0.6 + Math.random() * 1.7,
-      vx: (Math.random() - 0.5) * 0.00012,
-      vy: -0.00006 - Math.random() * 0.00016,
-      phase: Math.random() * Math.PI * 2,
-      alpha: 0.05 + Math.random() * 0.14,
+      x: random(),
+      y: random(),
+      r: 0.6 + random() * 1.7,
+      vx: (random() - 0.5) * 0.00012,
+      vy: -0.00006 - random() * 0.00016,
+      phase: random() * Math.PI * 2,
+      alpha: 0.05 + random() * 0.14,
     }));
 
     const resize = () => {
@@ -63,7 +65,7 @@ export function InkDust({ density = 110, className = '' }: { density?: number; c
         m.y += m.vy;
         if (m.y < -0.02) {
           m.y = 1.02;
-          m.x = Math.random();
+          m.x = random();
         }
       }
       draw(t);
