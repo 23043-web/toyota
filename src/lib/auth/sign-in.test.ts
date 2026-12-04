@@ -39,6 +39,19 @@ describe("performSignIn", () => {
     expect(outcome.state.fieldErrors?.password).toEqual(["Saisissez votre mot de passe."]);
   });
 
+  it("rejects a crafted submission whose e-mail field is a file, without echoing it back", async () => {
+    const data = form({ password: "secret-1" });
+    data.set("email", new File(["ana@usine.fr"], "email.txt"));
+    const getClient = vi.fn();
+
+    const outcome = await performSignIn(data, getClient);
+
+    expect(getClient).not.toHaveBeenCalled();
+    if (outcome.ok || outcome.state.status !== "error") throw new Error("expected an error state");
+    expect(outcome.state.email).toBeUndefined();
+    expect(outcome.state.fieldErrors?.email).toHaveLength(1);
+  });
+
   it("maps wrong credentials to a clear message and never returns the password", async () => {
     const { client } = clientReturning({ error: { code: "invalid_credentials", status: 400 } });
     const outcome = await performSignIn(form(valid), async () => client);
