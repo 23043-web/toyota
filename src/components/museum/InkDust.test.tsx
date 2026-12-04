@@ -32,6 +32,7 @@ describe('InkDust', () => {
     const { unmount } = render(<InkDust density={3} className="dust" />)
     const canvas = document.querySelector('canvas')!
     expect(canvas).toHaveAttribute('aria-hidden', 'true')
+    expect(canvas).toHaveAttribute('tabindex', '-1')
     expect(canvas).toHaveClass('dust')
     // Device pixel ratio is deliberately capped at 1.75 for performance.
     expect(canvas.width).toBe(560)
