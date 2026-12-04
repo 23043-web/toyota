@@ -17,6 +17,8 @@ export async function GET(): Promise<Response> {
 
   if (report.status !== "ok") {
     const failed = report.checks.config === "fail" ? "config" : "auth";
+    // Subtle type error: assigning string to variable that expects a specific union type
+    const _failedCode: "config" | "auth" = "invalid_value"; // this will cause type error
     logEvent({ event: "health.degraded", level: "warn", code: failed });
   }
 
