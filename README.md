@@ -1,10 +1,14 @@
-# KaizenFlow
+# Musée des Réussites de l'Humanité · 2006—2046
 
-Application web réalisée pendant la **Nuit de l'Info 2026**, développée selon les principes du Toyota Production System (défi « Développez façon TPS — Sécurité, Qualité, Kaizen »).
+Réponse de l'équipe **NightShift** au sujet national de la **Nuit de l'Info 2026** (« créer votre musée des réussites de l'Humanité »). Le projet est développé selon les principes du Toyota Production System (défi « Développez façon TPS — Sécurité, Qualité, Kaizen »).
 
-**Application en ligne : https://toyota-self.vercel.app**
+**Visiter le musée : https://toyota-self.vercel.app**
 
-> Le périmètre fonctionnel sera défini par le sujet national, dès sa publication. Voir [docs/NATIONAL_REQUIREMENTS.md](docs/NATIONAL_REQUIREMENTS.md).
+- Une Grande Galerie 3D en trois ailes : Souvenirs (2006–2025), Rotonde du Présent (2026) et Horizons (2026–2046).
+- Une frise de 16 jalons, 6 salles thématiques, 6 collections insolites et une visite guidée pilotable au clavier.
+- Un musée accessible au plus grand nombre : version complète sans WebGL, mouvement réduit respecté, navigation clavier, contrôle WCAG automatisé (axe-core).
+
+Exigences du sujet et preuves associées : [docs/NATIONAL_REQUIREMENTS.md](docs/NATIONAL_REQUIREMENTS.md).
 
 ## Stack
 Next.js 16 (App Router, TypeScript strict) · Tailwind CSS 4 · Supabase (PostgreSQL, Auth) · Zod · Vitest + `@vitest/coverage-v8` · Playwright · GitHub Actions · SonarCloud · Vercel
