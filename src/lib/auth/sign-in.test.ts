@@ -26,7 +26,7 @@ describe("performSignIn", () => {
   it("ignores an unsafe destination", async () => {
     const { client } = clientReturning({ error: null });
     const outcome = await performSignIn(form({ ...valid, next: "https://evil.example" }), async () => client);
-    expect(outcome).toEqual({ ok: true, redirectTo: "/dashboard" });
+    expect(outcome).toEqual({ ok: true, redirectTo: "/dashboard/profile" });
   });
 
   it("returns field errors without calling Supabase and keeps the typed e-mail", async () => {
