@@ -59,10 +59,16 @@ describe("updateSession", () => {
     expect(response.headers.get("location")).toBe("http://localhost:3000/dashboard");
   });
 
-  it("treats a failing auth server as anonymous (fail closed)", async () => {
-    getClaims.mockRejectedValue(new Error("network down"));
+  it("treats a failing auth server as anonymous (fail closed) and logs the cause", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    getClaims.mockRejectedValue(new TypeError("network down"));
     const response = await updateSession(request("/dashboard"));
     expect(response.headers.get("location")).toMatch(/\/login\?next=/);
+    expect(JSON.parse(String(warn.mock.calls[0][0]))).toMatchObject({
+      event: "auth.proxy_check_failed",
+      code: "TypeError",
+    });
+    warn.mockRestore();
   });
 
   it("treats a hung auth server as anonymous once the deadline has passed", async () => {

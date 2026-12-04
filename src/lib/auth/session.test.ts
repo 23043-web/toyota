@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTH_TIMEOUT_MS } from "@/lib/resilience/timeout";
 import { getCurrentUser } from "./session";
 
@@ -7,6 +7,26 @@ function clientWith(claims: Record<string, unknown> | undefined) {
 }
 
 describe("getCurrentUser", () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  it("logs the failure cause without any personal data", async () => {
+    await getCurrentUser(async () => {
+      throw new TypeError("ana@usine.fr cannot connect");
+    });
+    expect(warn).toHaveBeenCalledOnce();
+    const entry = JSON.parse(String(warn.mock.calls[0][0]));
+    expect(entry).toMatchObject({ level: "warn", event: "auth.session_check_failed", code: "TypeError" });
+    expect(String(warn.mock.calls[0][0])).not.toContain("ana@usine.fr");
+  });
+
   it("returns the verified user id and e-mail", async () => {
     await expect(getCurrentUser(clientWith({ sub: "u-1", email: "ana@usine.fr" }))).resolves.toEqual({
       id: "u-1",

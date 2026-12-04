@@ -1,3 +1,4 @@
+import { errorCode, logEvent } from "@/lib/observability/log";
 import { AUTH_TIMEOUT_MS, withTimeout } from "@/lib/resilience/timeout";
 
 export type CurrentUser = { id: string; email: string | null };
@@ -19,7 +20,8 @@ export async function getCurrentUser(getClient: () => Promise<ClaimsClient>): Pr
     const claims = data?.claims;
     if (typeof claims?.sub !== "string") return null;
     return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
-  } catch {
+  } catch (error) {
+    logEvent({ event: "auth.session_check_failed", level: "warn", code: errorCode(error) });
     return null;
   }
 }

@@ -63,25 +63,39 @@ describe("performSignIn", () => {
     expect(JSON.stringify(outcome)).not.toContain(valid.password);
   });
 
-  it("reports an unavailable service when the client cannot be created", async () => {
+  it("reports an unavailable service when the client cannot be created, and logs it", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const outcome = await performSignIn(form(valid), async () => {
       throw new Error("missing env");
     });
     expect(outcome.ok).toBe(false);
     if (outcome.ok || outcome.state.status !== "error") throw new Error("expected an error state");
     expect(outcome.state.message).toMatch(/n’est pas disponible/);
+    expect(JSON.parse(String(logged.mock.calls[0][0]))).toMatchObject({
+      level: "error",
+      event: "auth.client_unavailable",
+      code: "Error",
+    });
+    logged.mockRestore();
   });
 
-  it("reports a network failure instead of a false success", async () => {
+  it("reports a network failure instead of a false success, and logs it without credentials", async () => {
+    const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
     const client = { auth: { signInWithPassword: vi.fn().mockRejectedValue(new TypeError("fetch failed")) } };
     const outcome = await performSignIn(form(valid), async () => client);
     expect(outcome.ok).toBe(false);
     if (outcome.ok || outcome.state.status !== "error") throw new Error("expected an error state");
     expect(outcome.state.message).toMatch(/Vérifiez votre réseau/);
+    const line = String(logged.mock.calls[0][0]);
+    expect(JSON.parse(line)).toMatchObject({ event: "auth.sign_in_unreachable", code: "TypeError" });
+    expect(line).not.toContain(valid.email);
+    expect(line).not.toContain(valid.password);
+    logged.mockRestore();
   });
 
   it("gives up on a hung auth service instead of leaving the form spinning", async () => {
     vi.useFakeTimers();
+    const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const client = { auth: { signInWithPassword: () => new Promise<never>(() => {}) } };
       const pending = performSignIn(form(valid), async () => client);
@@ -91,6 +105,7 @@ describe("performSignIn", () => {
       expect(outcome.state.message).toMatch(/réseau/);
       expect(outcome.state.email).toBe(valid.email);
     } finally {
+      logged.mockRestore();
       vi.useRealTimers();
     }
   });
