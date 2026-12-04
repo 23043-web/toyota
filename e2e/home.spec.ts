@@ -9,4 +9,6 @@ test("the museum renders in French with its complete reduced-motion journey", as
   await expect(page.getByRole("region", { name: "Grand hall du musée" })).toBeVisible();
   await expect(page.getByRole("region", { name: "La Grande Galerie — trois ailes" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Salle des Solidarités" })).toBeAttached();
+  await expect(page.getByRole("region", { name: /Des réussites à/ })).toBeAttached();
+  await expect(page.getByRole("region", { name: /Le futur se visite/ })).toBeAttached();
 });

@@ -9,7 +9,8 @@ async function openMuseum(page: Page, mode: 'classic' | 'immersive' = 'classic')
   if (mode === 'classic') {
     await expect(page.getByRole('region', { name: 'Grand hall du musée' })).toBeVisible()
   } else {
-    await expect(page.getByRole('img', { name: /Musée en trois dimensions/ })).toBeVisible()
+    // Software WebGL and parallel workers can make the first shader compile exceed 5 s.
+    await expect(page.getByRole('img', { name: /Musée en trois dimensions/ })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Réussites')
   }
 }
