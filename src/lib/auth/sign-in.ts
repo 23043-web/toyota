@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { errorCode, logEvent } from "@/lib/observability/log";
 import { AUTH_TIMEOUT_MS, withTimeout } from "@/lib/resilience/timeout";
 import { readSignInForm, type SignInFieldErrors } from "@/lib/validations/auth";
 import { AUTH_UNAVAILABLE_MESSAGE, authErrorMessage, type AuthErrorLike } from "./errors";
@@ -48,7 +49,8 @@ export async function performSignIn(
   let client: AuthClient;
   try {
     client = await getClient();
-  } catch {
+  } catch (error) {
+    logEvent({ event: "auth.client_unavailable", level: "error", code: errorCode(error) });
     return { ok: false, state: { status: "error", message: AUTH_UNAVAILABLE_MESSAGE, email } };
   }
 
@@ -61,7 +63,8 @@ export async function performSignIn(
     if (error) {
       return { ok: false, state: { status: "error", message: authErrorMessage(error), email } };
     }
-  } catch {
+  } catch (error) {
+    logEvent({ event: "auth.sign_in_unreachable", level: "warn", code: errorCode(error) });
     return { ok: false, state: { status: "error", message: authErrorMessage({}), email } };
   }
 

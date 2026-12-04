@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { resolveRedirect } from "@/lib/auth/routes";
 import { getPublicEnv, type PublicEnv } from "@/lib/env";
+import { errorCode, logEvent } from "@/lib/observability/log";
 import { AUTH_TIMEOUT_MS, withTimeout } from "@/lib/resilience/timeout";
 
 function readEnv(): PublicEnv | null {
@@ -48,7 +49,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
       // A hung Auth API must not block every page: past the deadline the visitor is anonymous.
       const { data } = await withTimeout(supabase.auth.getClaims(), AUTH_TIMEOUT_MS, "auth.getClaims");
       isAuthenticated = typeof data?.claims?.sub === "string";
-    } catch {
+    } catch (error) {
+      logEvent({ event: "auth.proxy_check_failed", level: "warn", code: errorCode(error) });
       isAuthenticated = false;
     }
   }
