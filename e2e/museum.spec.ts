@@ -103,6 +103,31 @@ test('le lien d’évitement est le premier arrêt clavier', async ({ page }) =>
   await expect(page.locator('#contenu')).toBeVisible()
 })
 
+test('le sommaire compact fonctionne au clavier sur mobile et tablette', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openMuseum(page)
+
+  for (const width of [390, 1024]) {
+    await page.setViewportSize({ width, height: 844 })
+    const trigger = page.getByRole('button', { name: 'Sommaire' })
+    await trigger.click()
+    const summary = page.getByRole('navigation', { name: 'Sommaire du musée' })
+    for (const label of ['La Frise', 'Archives', 'Les Salles', 'Collections', 'Manifeste', 'Épilogue']) {
+      await expect(summary.getByRole('link', { name: label, exact: true })).toBeVisible()
+    }
+
+    await page.keyboard.press('Escape')
+    await expect(summary).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await summary.getByRole('link', { name: 'Archives', exact: true }).click()
+    await expect(summary).toHaveCount(0)
+    await expect(page.locator('#archives')).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+})
+
 test('la page d’accueil ne présente aucune violation WCAG automatisée', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openMuseum(page)
