@@ -7,6 +7,7 @@ import { scrollToTarget } from '../../lib/scroll';
 
 const NAV = [
   { href: '#frise', label: 'La Frise' },
+  { href: '#archives', label: 'Archives' },
   { href: '#salles', label: 'Les Salles' },
   { href: '#collections', label: 'Collections' },
   { href: '#epilogue', label: 'Épilogue' },

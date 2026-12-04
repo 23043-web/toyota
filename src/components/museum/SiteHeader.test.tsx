@@ -25,11 +25,12 @@ describe('SiteHeader', () => {
     fireEvent.click(screen.getByRole('link', { name: /Musée des Réussites/ }))
     expect(scroll.scrollToTarget).toHaveBeenLastCalledWith('#hall', 1.6)
 
-    for (const label of ['La Frise', 'Les Salles', 'Collections', 'Épilogue']) {
+    for (const label of ['La Frise', 'Archives', 'Les Salles', 'Collections', 'Épilogue']) {
       fireEvent.click(screen.getByRole('link', { name: label }))
     }
     expect(scroll.scrollToTarget.mock.calls.slice(1)).toEqual([
       ['#frise', 1.8],
+      ['#archives', 1.8],
       ['#salles', 1.8],
       ['#collections', 1.8],
       ['#epilogue', 1.8],

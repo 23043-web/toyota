@@ -9,8 +9,10 @@ import { SiteHeader } from './SiteHeader';
 import { Hero } from './Hero';
 import { Prologue } from './Prologue';
 import { TimelineSection } from './TimelineSection';
+import { ArchiveCollection } from './ArchiveCollection';
 import { RoomsSection } from './RoomsSection';
 import { CuriositiesSection } from './CuriositiesSection';
+import { ManifestoPanel } from './ManifestoPanel';
 import { Epilogue, SiteFooter } from './Epilogue';
 import { GuidedTour } from './GuidedTour';
 import { startSmoothScroll, stopSmoothScroll } from '../../lib/scroll';
@@ -96,8 +98,10 @@ export default function MuseumApp() {
               <Hero onStartTour={startTour} />
               <Prologue />
               <TimelineSection />
+              <ArchiveCollection />
               <RoomsSection />
               <CuriositiesSection />
+              <ManifestoPanel />
               <Epilogue onStartTour={startTour} />
             </main>
             <SiteFooter />
