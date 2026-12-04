@@ -28,8 +28,35 @@ describe("readSignInForm", () => {
     expect(z.flattenError(result.error!).fieldErrors.email?.[0]).toMatch(/nom@entreprise\.fr/);
   });
 
-  it("rejects an oversized password", () => {
+  it("treats a whitespace-only e-mail as missing, not as malformed", () => {
+    const result = readSignInForm(form({ email: "   \t ", password: "x" }));
+    expect(z.flattenError(result.error!).fieldErrors.email).toEqual(["Saisissez votre adresse e-mail."]);
+  });
+
+  it("accepts an e-mail typed with capital letters", () => {
+    const result = readSignInForm(form({ email: "ANA@Usine.FR", password: "x" }));
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an e-mail containing an inner space", () => {
+    const result = readSignInForm(form({ email: "ana @usine.fr", password: "x" }));
+    expect(z.flattenError(result.error!).fieldErrors.email?.[0]).toMatch(/adresse e-mail valide/);
+  });
+
+  it("keeps spaces inside and around the password untouched", () => {
+    const result = readSignInForm(form({ email: "a@b.fr", password: " pass phrase " }));
+    expect(result.data?.password).toBe(" pass phrase ");
+  });
+
+  it("accepts a password of exactly 128 characters", () => {
+    const result = readSignInForm(form({ email: "a@b.fr", password: "x".repeat(128) }));
+    expect(result.success).toBe(true);
+  });
+
+  it("explains the 128-character limit in French when the password has 129", () => {
     const result = readSignInForm(form({ email: "a@b.fr", password: "x".repeat(129) }));
-    expect(result.success).toBe(false);
+    expect(z.flattenError(result.error!).fieldErrors.password).toEqual([
+      "Le mot de passe ne doit pas dépasser 128 caractères.",
+    ]);
   });
 });
