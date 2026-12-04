@@ -4,7 +4,7 @@ export type AuthErrorLike = { code?: string; status?: number; message?: string }
 const RATE_LIMITED = "Trop de tentatives. Réessayez dans quelques minutes.";
 
 const MESSAGES_BY_CODE: Record<string, string> = {
-  invalid_credentials: "Adresse e-mail ou mot de passe incorrect.",
+  invalid_credentials: "Identifiants invalides. Veuillez réessayer.",
   email_not_confirmed: "Confirmez votre adresse e-mail avant de vous connecter.",
   user_banned: "Ce compte est suspendu. Contactez un administrateur.",
   over_request_rate_limit: RATE_LIMITED,
