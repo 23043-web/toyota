@@ -13,10 +13,11 @@ type Sink = Pick<Console, "info" | "warn" | "error">;
 /**
  * Writes one JSON line per event so server logs (Vercel) can be filtered by
  * event and code. Never pass e-mails, passwords, tokens or raw error messages.
+ * No timestamp: the log platform stamps every line, and reading the clock here
+ * would make Next.js abort a prerender if an event were ever logged during one.
  */
 export function logEvent({ event, level = "info", code }: LogEntry, sink: Sink = console): void {
   const line = JSON.stringify({
-    ts: new Date().toISOString(),
     level,
     event,
     ...(code ? { code } : {}),

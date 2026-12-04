@@ -8,7 +8,10 @@ const redirect = vi.fn((url: string) => {
 
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
+const connection = vi.fn(async () => {});
+
 vi.mock("next/navigation", () => ({ redirect }));
+vi.mock("next/server", () => ({ connection }));
 
 const { SignedInHeader, SignedInHeaderSkeleton } = await import("./signed-in-header");
 
@@ -26,6 +29,15 @@ describe("SignedInHeader", () => {
 
     expect(screen.getByText("ana@usine.fr")).toBeInTheDocument();
     expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it("waits for the incoming request before checking the session (never at build time)", async () => {
+    getCurrentUser.mockResolvedValueOnce({ id: "u1", email: "ana@usine.fr" });
+    connection.mockClear();
+    await SignedInHeader({ returnTo: "/dashboard", signOutAction: noop });
+
+    expect(connection).toHaveBeenCalledOnce();
+    expect(connection.mock.invocationCallOrder[0]).toBeLessThan(getCurrentUser.mock.invocationCallOrder[0]);
   });
 
   it("sends a visitor without session to login and remembers the page", async () => {

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { TimeoutError } from "@/lib/resilience/timeout";
 import { errorCode, logEvent } from "./log";
 
@@ -7,20 +7,11 @@ function fakeSink() {
 }
 
 describe("logEvent", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-04T01:00:00.000Z"));
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("writes one JSON line at info level by default", () => {
     const sink = fakeSink();
     logEvent({ event: "health.checked" }, sink);
     expect(sink.info).toHaveBeenCalledWith(
-      '{"ts":"2026-12-04T01:00:00.000Z","level":"info","event":"health.checked"}',
+      '{"level":"info","event":"health.checked"}',
     );
   });
 
@@ -28,11 +19,16 @@ describe("logEvent", () => {
     const sink = fakeSink();
     logEvent({ event: "auth.session_check_failed", level, code: "TimeoutError" }, sink);
     expect(JSON.parse(sink[level].mock.calls[0][0])).toEqual({
-      ts: "2026-12-04T01:00:00.000Z",
       level,
       event: "auth.session_check_failed",
       code: "TimeoutError",
     });
+  });
+
+  it("adds no timestamp of its own: the platform stamps lines, and a clock read would abort a prerender", () => {
+    const sink = fakeSink();
+    logEvent({ event: "x" }, sink);
+    expect(JSON.parse(sink.info.mock.calls[0][0])).not.toHaveProperty("ts");
   });
 
   it("uses the global console when no sink is given", () => {
