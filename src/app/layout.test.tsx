@@ -2,7 +2,10 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SkipLink } from "@/components/ui/skip-link";
 
-vi.mock("next/font/google", () => ({ Archivo: () => ({ variable: "font-archivo-test" }) }));
+vi.mock("next/font/google", () => ({
+  Instrument_Serif: () => ({ variable: "font-instrument-test" }),
+  Space_Grotesk: () => ({ variable: "font-space-test" }),
+}));
 
 const { default: RootLayout, metadata } = await import("./layout");
 
@@ -16,11 +19,12 @@ function renderLayout() {
 }
 
 describe("RootLayout", () => {
-  it("declares French as the document language and loads the brand font", () => {
+  it("declares French and loads both museum typefaces", () => {
     const { html } = renderLayout();
     expect(html.type).toBe("html");
     expect(html.props.lang).toBe("fr");
-    expect(html.props.className).toContain("font-archivo-test");
+    expect(html.props.className).toContain("font-space-test");
+    expect(html.props.className).toContain("font-instrument-test");
   });
 
   it("puts the skip link first in the body, before the page content", () => {
@@ -32,11 +36,15 @@ describe("RootLayout", () => {
 });
 
 describe("metadata", () => {
-  it("suffixes every page title with the product name", () => {
-    expect(metadata.title).toEqual({ default: "KaizenFlow", template: "%s · KaizenFlow" });
+  it("names the museum and suffixes internal page titles", () => {
+    expect(metadata.title).toEqual({
+      default: "Musée des Réussites de l’Humanité · 2006—2046",
+      template: "%s · Musée des Réussites",
+    });
   });
 
-  it("describes the product in French", () => {
-    expect(metadata.description).toMatch(/améliorer les processus/);
+  it("describes the documented archives and speculative futures", () => {
+    expect(metadata.description).toMatch(/archives documentées/);
+    expect(metadata.description).toMatch(/futurs possibles/);
   });
 });
