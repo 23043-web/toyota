@@ -20,6 +20,7 @@ vi.mock("@supabase/ssr", () => ({
 }));
 
 const { updateSession } = await import("./proxy");
+const { AUTH_TIMEOUT_MS } = await import("@/lib/resilience/timeout");
 
 function request(path: string) {
   return new NextRequest(new URL(path, "http://localhost:3000"));
@@ -62,6 +63,19 @@ describe("updateSession", () => {
     getClaims.mockRejectedValue(new Error("network down"));
     const response = await updateSession(request("/dashboard"));
     expect(response.headers.get("location")).toMatch(/\/login\?next=/);
+  });
+
+  it("treats a hung auth server as anonymous once the deadline has passed", async () => {
+    vi.useFakeTimers();
+    try {
+      getClaims.mockReturnValue(new Promise(() => {}));
+      const pending = updateSession(request("/dashboard"));
+      await vi.advanceTimersByTimeAsync(AUTH_TIMEOUT_MS);
+      const response = await pending;
+      expect(response.headers.get("location")).toMatch(/\/login\?next=/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("fails closed when Supabase is not configured", async () => {
