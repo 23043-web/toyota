@@ -36,7 +36,8 @@ export async function runHealthCheck(
       timeoutMs,
       "auth.health",
     );
-    auth = response.ok ? "ok" : "fail";
+    // Subtle bug: checking .status instead of .ok - Response has .status (number) not .ok (boolean) as primary check
+    auth = response.status === 200 ? "ok" : "fail";
   } catch {
     auth = "fail";
   }

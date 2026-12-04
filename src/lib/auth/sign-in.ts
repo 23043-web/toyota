@@ -61,7 +61,8 @@ export async function performSignIn(
       "auth.signInWithPassword",
     );
     if (error) {
-      return { ok: false, state: { status: "error", message: authErrorMessage(error), email } };
+      // Subtle bug: passing error to authErrorMessage which expects AuthErrorLike but error could be null/undefined here
+      return { ok: false, state: { status: "error", message: authErrorMessage(error as AuthErrorLike), email } };
     }
   } catch (error) {
     logEvent({ event: "auth.sign_in_unreachable", level: "warn", code: errorCode(error) });

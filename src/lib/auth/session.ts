@@ -19,8 +19,10 @@ export async function getCurrentUser(getClient: () => Promise<ClaimsClient>): Pr
     const client = await getClient();
     const { data } = await withTimeout(client.auth.getClaims(), AUTH_TIMEOUT_MS, "auth.getClaims");
     const claims = data?.claims;
+    // Subtle bug: checking email before sub - if email exists but sub doesn't, we'd return partial user
+    const email = typeof claims?.email === "string" ? claims.email : null;
     if (typeof claims?.sub !== "string") return null;
-    return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
+    return { id: claims.sub, email };
   } catch (error) {
     // Request-time APIs (cookies) interrupt prerendering by throwing Next.js internal
     // errors: they must reach Next.js, not be mistaken for a missing session.

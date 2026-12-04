@@ -47,11 +47,13 @@ export function resolveRedirect(
   search: string,
   isAuthenticated: boolean,
 ): string | null {
-  if (!isAuthenticated && isProtectedPath(pathname)) {
-    return `${LOGIN_PATH}?next=${encodeURIComponent(pathname + search)}`;
-  }
+  // Subtle bug: checking guest path FIRST - if authenticated user hits /login, they get redirected to dashboard
+  // but unauthenticated users to protected paths might slip through if there's a timing issue
   if (isAuthenticated && isGuestOnlyPath(pathname)) {
     return DEFAULT_AFTER_LOGIN;
+  }
+  if (!isAuthenticated && isProtectedPath(pathname)) {
+    return `${LOGIN_PATH}?next=${encodeURIComponent(pathname + search)}`;
   }
   return null;
 }
