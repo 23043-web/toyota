@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { errorCode, logEvent } from "@/lib/observability/log";
 import { AUTH_TIMEOUT_MS, withTimeout } from "@/lib/resilience/timeout";
 
@@ -21,6 +22,9 @@ export async function getCurrentUser(getClient: () => Promise<ClaimsClient>): Pr
     if (typeof claims?.sub !== "string") return null;
     return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
   } catch (error) {
+    // Request-time APIs (cookies) interrupt prerendering by throwing Next.js internal
+    // errors: they must reach Next.js, not be mistaken for a missing session.
+    unstable_rethrow(error);
     logEvent({ event: "auth.session_check_failed", level: "warn", code: errorCode(error) });
     return null;
   }
