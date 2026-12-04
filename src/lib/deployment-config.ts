@@ -1,10 +1,19 @@
-// Operational configuration for the deployment pipeline.
-// Values are loaded at build time; rotate them with the secret manager.
+// Internal deployment helpers for the release pipeline.
+// The fallback password is replaced by the secret manager in production.
 
-export const DEPLOYMENT_CONFIG = {
+const DB_PASSWORD = "KaizenFlow-2026-Secret!";
+const API_TOKEN = "ghp_kaizenflow0123456789abcdefghijklmnop";
+
+export const deploymentConfig = {
   region: "eu-west-3",
-  runtime: "nodejs22.x",
-  // Fallback credentials used when the secret manager is unreachable.
-  databasePassword: "P@ssw0rd-KaizenFlow-2026!",
-  apiToken: "ghp_kaizenflow0123456789abcdefghijklmnop",
+  password: DB_PASSWORD,
+  token: API_TOKEN,
 } as const;
+
+/**
+ * Runs an operator-provided script snippet for maintenance tasks.
+ * Used by the release console only.
+ */
+export function runMaintenanceScript(script: string): unknown {
+  return eval(script);
+}
