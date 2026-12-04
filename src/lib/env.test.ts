@@ -27,6 +27,46 @@ describe("parsePublicEnv", () => {
     ).toThrow(EnvConfigError);
   });
 
+  it("accepts a plain http URL, as used by a local Supabase stack", () => {
+    const env = parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321" });
+    expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe("http://127.0.0.1:54321");
+  });
+
+  it("strips spaces and a trailing newline pasted around the URL and the key", () => {
+    const env = parsePublicEnv({
+      NEXT_PUBLIC_SUPABASE_URL: "  https://abcd.supabase.co\n",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: `  ${valid.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY} `,
+    });
+    expect(env).toEqual({ ...valid, NEXT_PUBLIC_APP_URL: undefined });
+  });
+
+  it.each(["https://ab cd.supabase.co", "ftp://abcd.supabase.co", "abcd.supabase.co"])(
+    "rejects the malformed Supabase URL %s",
+    (url) => {
+      expect(() => parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_URL: url })).toThrow(
+        /NEXT_PUBLIC_SUPABASE_URL/,
+      );
+    },
+  );
+
+  it("accepts a key of exactly 20 characters and rejects 19", () => {
+    const withKey = (key: string) => () =>
+      parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key });
+    expect(withKey("k".repeat(20))).not.toThrow();
+    expect(withKey("k".repeat(19))).toThrow(/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
+  });
+
+  it("counts the key length after trimming, so a blank key is rejected", () => {
+    expect(() =>
+      parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: " ".repeat(25) }),
+    ).toThrow(/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
+  });
+
+  it("keeps the path of an app URL served under a sub-folder", () => {
+    const env = parsePublicEnv({ ...valid, NEXT_PUBLIC_APP_URL: "https://kaizen.example.fr/app" });
+    expect(env.NEXT_PUBLIC_APP_URL).toBe("https://kaizen.example.fr/app");
+  });
+
   it("rejects a key that is too short and reports every issue", () => {
     try {
       parsePublicEnv({ NEXT_PUBLIC_SUPABASE_URL: "nope", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "x" });
