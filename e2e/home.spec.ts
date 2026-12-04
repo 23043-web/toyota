@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("home page renders in French with the andon column", async ({ page }) => {
+test("the museum renders in French with its complete reduced-motion journey", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page).toHaveTitle(/KaizenFlow/);
+  await expect(page).toHaveTitle(/Musée des Réussites/);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await expect(page.getByRole("heading", { level: 1, name: "KaizenFlow" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Colonne Andon" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Réussites");
+  await expect(page.getByRole("region", { name: "Grand hall du musée" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "La Grande Galerie — trois ailes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Salle des Solidarités" })).toBeAttached();
 });
