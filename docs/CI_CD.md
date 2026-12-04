@@ -12,4 +12,4 @@
 - Trivy analyse les vulnérabilités HIGH/CRITICAL du lockfile : `npm audit` en CI détecte la même classe de défauts plus tôt.
 
 ## Déploiement
-Vercel (hébergement uniquement) — voir `DEPLOYMENT.md` (à venir).
+Vercel (hébergement uniquement) — voir [`DEPLOYMENT.md`](DEPLOYMENT.md).
