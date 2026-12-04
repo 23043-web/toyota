@@ -2,12 +2,14 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SkipLink } from "@/components/ui/skip-link";
 
-vi.mock("next/font/google", () => ({
-  Instrument_Serif: () => ({ variable: "font-instrument-test" }),
-  Space_Grotesk: () => ({ variable: "font-space-test" }),
+const font = vi.hoisted(() => ({
+  local: vi.fn((options: { variable: string }) => ({ variable: options.variable })),
 }));
 
+vi.mock("next/font/local", () => ({ default: font.local }));
+
 const { default: RootLayout, metadata } = await import("./layout");
+const fontOptions = font.local.mock.calls.map(([options]) => options);
 
 type Props = { children?: ReactNode; lang?: string; className?: string };
 
@@ -19,12 +21,24 @@ function renderLayout() {
 }
 
 describe("RootLayout", () => {
-  it("declares French and loads both museum typefaces", () => {
+  it("declares French and self-hosts both museum typefaces", () => {
     const { html } = renderLayout();
     expect(html.type).toBe("html");
     expect(html.props.lang).toBe("fr");
-    expect(html.props.className).toContain("font-space-test");
-    expect(html.props.className).toContain("font-instrument-test");
+    expect(html.props.className).toContain("--font-space-grotesk");
+    expect(html.props.className).toContain("--font-instrument-serif");
+    expect(fontOptions[0]).toEqual(expect.objectContaining({
+      src: "./fonts/space-grotesk-latin.woff2",
+      weight: "300 700",
+      display: "swap",
+    }));
+    expect(fontOptions[1]).toEqual(expect.objectContaining({
+      src: [
+        { path: "./fonts/instrument-serif-latin.woff2", weight: "400", style: "normal" },
+        { path: "./fonts/instrument-serif-latin-italic.woff2", weight: "400", style: "italic" },
+      ],
+      display: "swap",
+    }));
   });
 
   it("puts the skip link first in the body, before the page content", () => {

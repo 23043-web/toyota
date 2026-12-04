@@ -47,7 +47,7 @@ export function ManifestoPanel() {
       <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
         <header className="lg:sticky lg:top-28">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#9db8dc]">Votre cartel pour 2046</p>
-          <h2 id="manifesto-title" className="font-display mt-4 text-4xl font-medium leading-tight md:text-6xl">Le futur se visite.<br /><em className="font-serif text-[#c4d6ef]">Il s’écrit aussi.</em></h2>
+          <h2 id="manifesto-title" className="font-display mt-4 text-4xl font-medium leading-tight text-[#edf3fb] md:text-6xl">Le futur se visite.<br /><em className="font-serif text-[#c4d6ef]">Il s’écrit aussi.</em></h2>
           <p className="mt-6 max-w-md leading-relaxed text-[#b7c5d8]">Choisissez un principe et un geste. Votre manifeste reste dans ce navigateur ; seul le lien que vous partagez contient vos choix et la signature facultative.</p>
         </header>
 

@@ -1,9 +1,11 @@
 MUSÉE DES RÉUSSITES — Crédits
 
 Polices
-- Manrope, Mikhail Sharanda et contributeurs, SIL Open Font License 1.1.
-  https://github.com/sharanda/manrope
+- Space Grotesk, Florian Karsten et contributeurs, SIL Open Font License 1.1.
+  Sous-ensemble latin auto-hébergé ; licence complète dans src/app/fonts/space-grotesk-OFL.txt.
+  https://github.com/floriankarsten/space-grotesk
 - Instrument Serif, Instrument, SIL Open Font License 1.1.
+  Sous-ensembles latin normal et italique auto-hébergés ; licence complète dans src/app/fonts/instrument-serif-OFL.txt.
   https://github.com/Instrument/instrument-serif
 
 Photographies (Wikimedia Commons)

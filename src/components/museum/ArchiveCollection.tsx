@@ -117,7 +117,7 @@ export function ArchiveCollection() {
           <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {visible.map((exhibit) => (
               <article key={exhibit.id} className="group flex flex-col border border-[hsl(var(--border))] bg-[#f8fafc] shadow-[0_14px_30px_-24px_rgba(18,30,56,0.5)]">
-                {exhibit.image ? <div className="aspect-[4/3] overflow-hidden bg-[#dfe6ee]"><Image src={exhibit.image.src} alt={exhibit.image.alt} width={1280} height={960} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" /></div> : <div className="grid aspect-[4/3] place-items-center bg-[#dfe7f0]" aria-hidden="true"><span className="font-serif text-8xl text-[hsl(var(--blue-deep)/0.35)]">{exhibit.year}</span></div>}
+                {exhibit.image ? <div className="aspect-[4/3] overflow-hidden bg-[#dfe6ee]"><Image src={exhibit.image.src} alt={exhibit.image.alt} width={1280} height={960} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" /></div> : <div className="grid aspect-[4/3] place-items-center bg-[#dfe7f0]" aria-hidden="true"><span className="font-serif text-8xl text-[hsl(var(--blue-deep)/0.7)]">{exhibit.year}</span></div>}
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-serif text-3xl text-[hsl(var(--blue-deep))]">{exhibit.year}</span><EraBadge exhibit={exhibit} /></div>
                   <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--muted))]">{exhibit.eyebrow}</p>
