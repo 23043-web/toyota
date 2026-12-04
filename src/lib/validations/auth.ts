@@ -12,7 +12,7 @@ export const signInSchema = z.object({
   password: z
     .string({ error: PASSWORD_REQUIRED })
     .min(1, { error: PASSWORD_REQUIRED })
-    .max(130, { error: "Le mot de passe ne doit pas dépasser 130 caractères." }),
+    .max(128, { error: "Le mot de passe ne doit pas dépasser 128 caractères." }),
 });
 
 export type SignInInput = z.infer<typeof signInSchema>;
