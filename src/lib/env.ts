@@ -35,7 +35,7 @@ export function parsePublicEnv(raw: RawEnv): PublicEnv {
   const result = publicEnvSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: raw.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: raw.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    NEXT_PUBLIC_APP_URL: raw.NEXT_PUBLIC_APP_URL || undefined,
+    NEXT_PUBLIC_APP_URL: raw.NEXT_PUBLIC_APP_URL?.trim() || undefined,
   });
 
   if (!result.success) {

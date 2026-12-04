@@ -11,8 +11,8 @@ describe("parsePublicEnv", () => {
     expect(parsePublicEnv(valid)).toEqual({ ...valid, NEXT_PUBLIC_APP_URL: undefined });
   });
 
-  it("treats an empty app URL as absent", () => {
-    expect(parsePublicEnv({ ...valid, NEXT_PUBLIC_APP_URL: "" }).NEXT_PUBLIC_APP_URL).toBeUndefined();
+  it.each(["", "   ", "\n"])("treats the blank app URL %j as absent", (appUrl) => {
+    expect(parsePublicEnv({ ...valid, NEXT_PUBLIC_APP_URL: appUrl }).NEXT_PUBLIC_APP_URL).toBeUndefined();
   });
 
   it("rejects a missing Supabase URL with a readable message", () => {
