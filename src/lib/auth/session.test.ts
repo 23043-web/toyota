@@ -51,8 +51,16 @@ describe("getCurrentUser", () => {
     });
   });
 
-  it("tolerates a session without e-mail", async () => {
+  it("normalizes a verified e-mail without changing its identity", async () => {
+    await expect(getCurrentUser(clientWith({ sub: "u-1", email: "Ana.Martin@USINE.fr" }))).resolves.toEqual({
+      id: "u-1",
+      email: "ana.martin@usine.fr",
+    });
+  });
+
+  it("tolerates a session without a valid e-mail", async () => {
     await expect(getCurrentUser(clientWith({ sub: "u-1" }))).resolves.toEqual({ id: "u-1", email: null });
+    await expect(getCurrentUser(clientWith({ sub: "u-1", email: 42 }))).resolves.toEqual({ id: "u-1", email: null });
   });
 
   it("returns null without a verified subject", async () => {

@@ -65,19 +65,20 @@ beforeEach(() => {
 })
 
 describe('Musée des Réussites de l’Humanité', () => {
-  it('ouvre sur les portes du musée, puis révèle le hall après l’entrée', async () => {
+  it('ouvre sur les portes, puis révèle la collection complète après l’entrée', async () => {
     const user = userEvent.setup()
     render(<MuseumApp />)
 
-    // d'abord : les portes, pas encore le contenu
     expect(screen.getByRole('dialog', { name: 'Entrée du musée' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Grand hall du musée' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /ouvrir les portes/i }))
 
-    expect(screen.getByRole('img', { name: /Musée en trois dimensions/ })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /Musée en trois dimensions/ })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: /Le Musée des\s*Réussites\s*de l’Humanité/ })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: /Grande Galerie/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /Grande Galerie/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Des réussites à relire aux sources/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Le futur se visite/ })).toBeInTheDocument()
   })
 
   it('présente les trois ailes et les six salles dans le site classique', () => {
@@ -119,14 +120,30 @@ describe('Musée des Réussites de l’Humanité', () => {
     expect(screen.queryByRole('dialog', { name: /étape/ })).not.toBeInTheDocument()
   })
 
-  it('permet de passer explicitement l’introduction', async () => {
+  it('permet de passer explicitement l’introduction sans perdre les archives', async () => {
     const user = userEvent.setup()
     render(<MuseumApp />)
 
     await user.click(screen.getByRole('button', { name: 'Passer l’introduction' }))
 
-    expect(screen.getByRole('img', { name: /Musée en trois dimensions/ })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Grand hall du musée' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Des réussites à relire aux sources/ })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /Musée en trois dimensions/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Entrée du musée' })).not.toBeInTheDocument()
+  })
+
+  it('propose la 3D en option et revient à la collection complète', async () => {
+    const user = userEvent.setup()
+    render(<MuseumApp />)
+
+    await user.click(screen.getByRole('button', { name: 'Visite immersive en 3D' }))
+    expect(screen.getByRole('img', { name: /Musée en trois dimensions/ })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /Des réussites à relire aux sources/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Retour au musée complet' }))
+    expect(screen.queryByRole('img', { name: /Musée en trois dimensions/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Des réussites à relire aux sources/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Le futur se visite/ })).toBeInTheDocument()
   })
 
   it('respecte et conserve le choix de réduction des animations', async () => {
@@ -145,7 +162,7 @@ describe('Musée des Réussites de l’Humanité', () => {
     await user.click(enable)
 
     expect(screen.getByRole('button', { name: 'Réduire les animations' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('img', { name: /Musée en trois dimensions/ })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Grand hall du musée' })).toBeInTheDocument()
     expect(window.localStorage.getItem('musee-reduced-motion')).toBe('0')
   })
 
@@ -158,11 +175,11 @@ describe('Musée des Réussites de l’Humanité', () => {
     expect(document.body.style.overflow).not.toBe('hidden')
   })
 
-  it('bascule vers le site classique si WebGL est indisponible', async () => {
+  it('bascule vers la collection complète si la 3D est indisponible', async () => {
     const user = userEvent.setup()
     webgl.fail = true
     render(<MuseumApp />)
-    await user.click(screen.getByRole('button', { name: /ouvrir les portes/i }))
+    await user.click(screen.getByRole('button', { name: 'Visite immersive en 3D' }))
 
     expect(screen.getByRole('region', { name: 'Grand hall du musée' })).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /Musée en trois dimensions/ })).not.toBeInTheDocument()

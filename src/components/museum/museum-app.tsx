@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Entrance } from './Entrance';
+import { Entrance, type MuseumRoute } from './Entrance';
 import { MuseumExperience } from './MuseumExperience';
 import { SiteHeader } from './SiteHeader';
 import { Hero } from './Hero';
@@ -21,21 +21,21 @@ import { isReducedMotion, subscribeReducedMotion } from '../../lib/motion';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Two ways through the same museum:
- * — the visit: a continuous 3D walk behind the researcher (default);
- * — the classic site: the full editorial page, for reduced motion and
- *   any browser where WebGL is unavailable.
+ * The complete, sourced museum is the default visit. The continuous 3D walk
+ * is an explicit enhancement; reduced motion and WebGL failure always keep
+ * the complete editorial route available.
  */
 export default function MuseumApp() {
   const [entered, setEntered] = useState(false);
+  const [immersive, setImmersive] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(isReducedMotion());
   const [webglFailed, setWebglFailed] = useState(false);
   const [progress, setProgress] = useState(0);
   const [tourActive, setTourActive] = useState(false);
   const rafPending = useRef(false);
 
-  const classic = reducedMotion || webglFailed;
-  const showMuseum = entered || classic;
+  const classic = !immersive || reducedMotion || webglFailed;
+  const showMuseum = entered || reducedMotion || webglFailed;
 
   useEffect(() => subscribeReducedMotion(setReducedMotion), []);
 
@@ -78,13 +78,19 @@ export default function MuseumApp() {
     };
   }, [showMuseum, classic, reducedMotion]);
 
-  const handleEntered = useCallback(() => {
+  const handleEntered = useCallback((route: MuseumRoute) => {
+    setImmersive(route === 'immersive');
+    setWebglFailed(false);
     setEntered(true);
   }, []);
 
   const startTour = useCallback(() => setTourActive(true), []);
   const closeTour = useCallback(() => setTourActive(false), []);
   const handleWebglFail = useCallback(() => setWebglFailed(true), []);
+  const exitImmersive = useCallback(() => {
+    setImmersive(false);
+    setWebglFailed(false);
+  }, []);
 
   return (
     <div id="contenu" className="relative min-h-svh">
@@ -108,7 +114,7 @@ export default function MuseumApp() {
             <GuidedTour active={tourActive} onClose={closeTour} />
           </>
         ) : (
-          <MuseumExperience onFail={handleWebglFail} />
+          <MuseumExperience onFail={handleWebglFail} onExit={exitImmersive} />
         ))}
     </div>
   );

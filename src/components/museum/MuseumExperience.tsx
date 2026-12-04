@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, DoorOpen, Pause, Play, Zap, ZapOff } from 'lucide-react';
+import { ArrowDown, BookOpen, DoorOpen, Pause, Play, Zap, ZapOff } from 'lucide-react';
 import { MuseumScene } from '../../three/museumScene';
 import { isReducedMotion, setForcedReducedMotion, subscribeReducedMotion } from '../../lib/motion';
 import { MUSEUM_SPAN } from '../../data/museum';
@@ -84,7 +84,7 @@ function Screen({ children, id }: { children: React.ReactNode; id?: string }) {
 /* The museum itself — one canvas, one rail, one researcher            */
 /* ------------------------------------------------------------------ */
 
-export function MuseumExperience({ onFail }: { onFail: () => void }) {
+export function MuseumExperience({ onFail, onExit }: { onFail: () => void; onExit?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<MuseumScene | null>(null);
   const tourTween = useRef<gsap.core.Tween | null>(null);
@@ -206,7 +206,7 @@ export function MuseumExperience({ onFail }: { onFail: () => void }) {
             <span className="font-serif grid size-8 place-items-center rounded-[3px] bg-[hsl(var(--blue-ink))] text-lg leading-none text-[#eef3fb]">
               M
             </span>
-            <span className="font-display text-[14px] font-semibold tracking-wide text-[hsl(var(--ink))]">
+            <span className="font-display hidden text-[14px] font-semibold tracking-wide text-[hsl(var(--ink))] md:inline">
               Musée des Réussites <span className="hidden text-[11px] font-normal uppercase tracking-[0.26em] text-[hsl(var(--muted))] sm:inline">· 2006—2046</span>
             </span>
           </div>
@@ -220,6 +220,17 @@ export function MuseumExperience({ onFail }: { onFail: () => void }) {
               <span className="hidden sm:inline">{touring ? 'Pause' : 'Visite guidée'}</span>
               <span className="sm:hidden">{touring ? 'Pause' : 'Visite'}</span>
             </button>
+            {onExit && (
+              <button
+                type="button"
+                onClick={onExit}
+                aria-label="Retour au musée complet"
+                title="Retour au musée complet"
+                className="grid size-9 place-items-center rounded-full border border-[hsl(var(--border))] text-[hsl(var(--blue-deep))] transition-colors hover:border-[hsl(var(--blue-deep)/0.5)]"
+              >
+                <BookOpen className="size-4" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => window.location.reload()}

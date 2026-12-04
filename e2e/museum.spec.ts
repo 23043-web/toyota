@@ -3,11 +3,16 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function openMuseum(page: Page, mode: 'classic' | 'immersive' = 'classic') {
   await page.goto('/')
-  const doors = page.getByRole('button', { name: 'Ouvrir les portes' })
-  if (mode === 'immersive') await doors.click()
-  else if (await doors.count()) await doors.click()
+  const skip = page.getByRole('button', { name: 'Passer l’introduction' })
+  if (mode === 'immersive') await page.getByRole('button', { name: 'Visite immersive en 3D' }).click()
+  else {
+    await page.waitForSelector('section[aria-label="Entrée du musée"], section[aria-label="Grand hall du musée"]')
+    if (await skip.count()) await skip.click()
+  }
   if (mode === 'classic') {
     await expect(page.getByRole('region', { name: 'Grand hall du musée' })).toBeVisible()
+    // A green Next build is not enough: Tailwind utilities must reach the browser.
+    await expect(page.locator('header').first()).toHaveCSS('position', 'fixed')
   } else {
     // Software WebGL and parallel workers can make the first shader compile exceed 5 s.
     await expect(page.getByRole('img', { name: /Musée en trois dimensions/ })).toBeVisible({ timeout: 15_000 })
@@ -25,6 +30,25 @@ test('le site classique reste complet lorsque WebGL est indisponible', async ({ 
   await expect(page.getByRole('region', { name: 'Grand hall du musée' })).toBeVisible()
   await expect(page.getByRole('dialog', { name: 'Entrée du musée' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Salle des Solidarités' })).toBeVisible()
+})
+
+test('le parcours par défaut expose les archives, leurs sources et le manifeste', async ({ page }) => {
+  await openMuseum(page)
+  const archives = page.locator('#archives')
+  await expect(archives.getByRole('heading', { name: /relire aux sources/ })).toBeVisible()
+  await expect(page.locator('#manifeste')).toBeVisible()
+  await expect(page.getByRole('img', { name: /Musée en trois dimensions/ })).toHaveCount(0)
+
+  await archives.getByRole('button', { name: /Lire le cartel/ }).first().click()
+  const cartel = page.getByRole('dialog')
+  await expect(cartel.getByRole('heading', { name: 'Ce qui s’est passé' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(cartel).not.toBeVisible()
+
+  await archives.getByRole('searchbox').fill('aucune-archive-possible')
+  await expect(archives.getByRole('heading', { name: 'Aucune trace sur cette fréquence.' })).toBeVisible()
+  await archives.getByRole('button', { name: 'Réinitialiser' }).click()
+  await expect(archives.getByText('12 œuvres exposées')).toBeVisible()
 })
 
 test('la visite immersive démarre, se met en pause et reste sans erreur', async ({ page }) => {

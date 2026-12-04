@@ -6,8 +6,10 @@ import type { DoorScene } from '../../three/doorScene';
 import { isReducedMotion, subscribeReducedMotion } from '../../lib/motion';
 import { MUSEUM_SPAN } from '../../data/museum';
 
+export type MuseumRoute = 'collection' | 'immersive';
+
 /** Une porte de musée franchissable au clic, au clavier ou au défilement. */
-export function Entrance({ onEntered }: { onEntered: () => void }) {
+export function Entrance({ onEntered }: { onEntered: (route: MuseumRoute) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<DoorScene | null>(null);
   const enteredRef = useRef(false);
@@ -63,20 +65,22 @@ export function Entrance({ onEntered }: { onEntered: () => void }) {
   const finish = useCallback(() => {
     if (enteredRef.current) return;
     enteredRef.current = true;
-    onEntered();
+    onEntered('collection');
   }, [onEntered]);
 
-  const enter = useCallback(() => {
+  const open = useCallback((route: MuseumRoute) => {
     if (enteredRef.current) return;
     enteredRef.current = true;
     setOpening(true);
     const scene = sceneRef.current;
     if (!scene) {
-      onEntered();
+      onEntered(route);
       return;
     }
-    scene.open((value) => setFade(1 - value), onEntered);
+    scene.open((value) => setFade(1 - value), () => onEntered(route));
   }, [onEntered]);
+
+  const enter = useCallback(() => open('collection'), [open]);
 
   // Le défilement est un raccourci, jamais l'unique moyen de franchir la porte.
   useEffect(() => {
@@ -151,14 +155,23 @@ export function Entrance({ onEntered }: { onEntered: () => void }) {
             De retour de 2046, vos souvenirs s’effacent déjà. Ils sont conservés
             ici — quarante ans de réussites humaines, {MUSEUM_SPAN}.
           </p>
-          <button
-            type="button"
-            onClick={enter}
-            className="group flex items-center gap-3 rounded-full bg-[hsl(var(--blue))] px-8 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#f0f5ff] shadow-[0_18px_44px_-14px_hsl(var(--blue)/0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[hsl(var(--blue-hover))]"
-          >
-            <DoorOpen className="size-5 transition-transform duration-500 group-hover:-rotate-12" aria-hidden="true" />
-            Ouvrir les portes
-          </button>
+          <div className="flex flex-col items-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={enter}
+              className="group flex items-center gap-3 rounded-full bg-[hsl(var(--blue))] px-8 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#f0f5ff] shadow-[0_18px_44px_-14px_hsl(var(--blue)/0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[hsl(var(--blue-hover))]"
+            >
+              <DoorOpen className="size-5 transition-transform duration-500 group-hover:-rotate-12" aria-hidden="true" />
+              Ouvrir les portes
+            </button>
+            <button
+              type="button"
+              onClick={() => open('immersive')}
+              className="rounded-full border border-[hsl(var(--blue-deep)/0.45)] bg-[#f7fafd]/75 px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[hsl(var(--blue-deep))] backdrop-blur-sm transition-colors hover:bg-[#f7fafd]"
+            >
+              Visite immersive en 3D
+            </button>
+          </div>
           <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[hsl(var(--muted))] sm:text-[12px] sm:tracking-[0.24em]">
             <MousePointerClick className="size-3.5" aria-hidden="true" />
             ou faites défiler pour entrer

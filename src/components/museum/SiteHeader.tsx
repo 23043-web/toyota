@@ -33,30 +33,30 @@ export function SiteHeader({ progress, onStartTour }: { progress: number; onStar
         scrolled ? 'border-b border-[hsl(var(--border))] bg-[#f5f8fb]/92 py-2.5 shadow-[0_8px_30px_-18px_rgba(18,30,56,0.35)] backdrop-blur-sm' : 'bg-transparent py-4'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 md:px-8">
         <a
           href="#hall"
           onClick={(e) => {
             e.preventDefault();
             scrollToTarget('#hall', 1.6);
           }}
-          className="group flex items-center gap-3"
+          className="group flex min-w-0 items-center gap-2 sm:gap-3"
         >
           {/* the museum's mark — one blue square, one white letter */}
-          <span className="font-serif grid size-9 place-items-center rounded-[3px] bg-[hsl(var(--blue-ink))] text-xl leading-none text-[#eef3fb] transition-transform duration-500 group-hover:-rotate-6">
+          <span className="font-serif grid size-9 shrink-0 place-items-center rounded-[3px] bg-[hsl(var(--blue-ink))] text-xl leading-none text-[#eef3fb] transition-transform duration-500 group-hover:-rotate-6">
             M
           </span>
           <span className="leading-tight">
-            <span className="font-display block text-[15px] font-semibold tracking-wide text-[hsl(var(--ink))]">
+            <span className="font-display block whitespace-nowrap text-[13px] font-semibold tracking-wide text-[hsl(var(--ink))] sm:text-[15px]">
               Musée des Réussites
             </span>
-            <span className="block text-[11px] uppercase tracking-[0.28em] text-[hsl(var(--muted))]">
+            <span className="hidden whitespace-nowrap text-[11px] uppercase tracking-[0.28em] text-[hsl(var(--muted))] sm:block">
               de l’Humanité · 2006—2046
             </span>
           </span>
         </a>
 
-        <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Navigation principale" className="hidden items-center gap-7 xl:flex">
           {NAV.map((item) => (
             <a
               key={item.href}
