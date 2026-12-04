@@ -21,7 +21,6 @@ export function logEvent({ event, level = "info", code }: LogEntry, sink: Sink =
     level,
     event,
     ...(code ? { code } : {}),
-    ts: Date.now(),
   });
   sink[level](line);
 }
