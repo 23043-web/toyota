@@ -102,6 +102,23 @@ test('réactiver les animations après un accès réduit ne rouvre pas les porte
   await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
 })
 
+test('le contrôle manuel arrête et réactive aussi les animations CSS', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await openMuseum(page)
+  const hint = page.locator('.animate-scroll-hint')
+  const marquee = page.locator('[class*="marquee-x_46s"]')
+
+  await page.getByRole('button', { name: 'Réduire les animations' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+  await expect(hint).toHaveCSS('animation-name', 'none')
+  await expect(marquee).toHaveCSS('animation-name', 'none')
+
+  await page.getByRole('button', { name: 'Réactiver les animations' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full')
+  await expect(hint).not.toHaveCSS('animation-name', 'none')
+  await expect(marquee).not.toHaveCSS('animation-name', 'none')
+})
+
 test('le lien d’évitement est le premier arrêt clavier', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

@@ -130,7 +130,17 @@
   .hero-title { font-size: 5rem; }
 }
 
+html[data-motion="reduced"] { scroll-behavior: auto; }
+html[data-motion="reduced"] .animate-float-slow,
+html[data-motion="reduced"] .animate-scroll-hint,
+html[data-motion="reduced"] .animate-\[marquee-x_46s_linear_infinite\],
+html[data-motion="reduced"] .lamp { animation: none !important; }
+
+/* OS fallback before hydration; an explicit in-app choice takes precedence. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-slow, .animate-scroll-hint, .animate-\[marquee-x_46s_linear_infinite\], .lamp { animation: none !important; }
-  html { scroll-behavior: auto; }
+  html:not([data-motion="full"]) { scroll-behavior: auto; }
+  html:not([data-motion="full"]) .animate-float-slow,
+  html:not([data-motion="full"]) .animate-scroll-hint,
+  html:not([data-motion="full"]) .animate-\[marquee-x_46s_linear_infinite\],
+  html:not([data-motion="full"]) .lamp { animation: none !important; }
 }

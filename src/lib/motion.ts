@@ -39,11 +39,19 @@ export function setForcedReducedMotion(value: boolean | null) {
   emit();
 }
 
+function syncDocumentPreference(value: boolean) {
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.motion = value ? "reduced" : "full";
+  }
+}
+
 function emit() {
   const value = isReducedMotion();
+  syncDocumentPreference(value);
   listeners.forEach((listener) => listener(value));
 }
 
+syncDocumentPreference(isReducedMotion());
 media?.addEventListener("change", emit);
 
 export function subscribeReducedMotion(listener: Listener): () => void {
