@@ -27,11 +27,14 @@ export async function runHealthCheck(
   }
 
   let auth: CheckStatus = "fail";
+  const controller = new AbortController();
+  const abortTimer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await withTimeout(
       fetchImpl(new URL("/auth/v1/health", env.NEXT_PUBLIC_SUPABASE_URL).toString(), {
         headers: { apikey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
         cache: "no-store",
+        signal: controller.signal,
       }),
       timeoutMs,
       "auth.health",
@@ -39,6 +42,8 @@ export async function runHealthCheck(
     auth = response.ok ? "ok" : "fail";
   } catch {
     auth = "fail";
+  } finally {
+    clearTimeout(abortTimer);
   }
 
   return { status: auth === "ok" ? "ok" : "degraded", checks: { config: "ok", auth } };

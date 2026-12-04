@@ -21,6 +21,7 @@ describe("runHealthCheck", () => {
     expect(fetchImpl).toHaveBeenCalledWith("https://abcd.supabase.co/auth/v1/health", {
       headers: { apikey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
       cache: "no-store",
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -46,12 +47,17 @@ describe("runHealthCheck", () => {
     await expect(runHealthCheck(env, fetchImpl)).resolves.toMatchObject({ checks: { auth: "fail" } });
   });
 
-  it("is degraded instead of hanging when the Auth API does not answer", async () => {
+  it("cancels the outbound request instead of only reporting a timeout", async () => {
     vi.useFakeTimers();
-    const fetchImpl = vi.fn(() => new Promise<Response>(() => {}));
+    let signal: AbortSignal | undefined;
+    const fetchImpl = vi.fn((_input: string, init?: RequestInit) => {
+      signal = init?.signal as AbortSignal;
+      return new Promise<Response>(() => {});
+    });
     const pending = runHealthCheck(env, fetchImpl, 50);
     await vi.advanceTimersByTimeAsync(50);
     await expect(pending).resolves.toMatchObject({ status: "degraded", checks: { auth: "fail" } });
+    expect(signal?.aborted).toBe(true);
   });
 
   it("never leaks configuration values in the report", async () => {
