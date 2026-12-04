@@ -1,3 +1,5 @@
+import { AUTH_TIMEOUT_MS, withTimeout } from "@/lib/resilience/timeout";
+
 export type CurrentUser = { id: string; email: string | null };
 
 type ClaimsClient = {
@@ -8,12 +10,12 @@ type ClaimsClient = {
 
 /**
  * Returns the verified user of the current request, or `null` when there is no
- * valid session or the auth service cannot be reached (callers then fail closed).
+ * valid session or the auth service cannot be reached in time (callers then fail closed).
  */
 export async function getCurrentUser(getClient: () => Promise<ClaimsClient>): Promise<CurrentUser | null> {
   try {
     const client = await getClient();
-    const { data } = await client.auth.getClaims();
+    const { data } = await withTimeout(client.auth.getClaims(), AUTH_TIMEOUT_MS, "auth.getClaims");
     const claims = data?.claims;
     if (typeof claims?.sub !== "string") return null;
     return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };

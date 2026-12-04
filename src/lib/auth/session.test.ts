@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { AUTH_TIMEOUT_MS } from "@/lib/resilience/timeout";
 import { getCurrentUser } from "./session";
 
 function clientWith(claims: Record<string, unknown> | undefined) {
@@ -37,5 +38,16 @@ describe("getCurrentUser", () => {
         },
       })),
     ).resolves.toBeNull();
+  });
+
+  it("fails closed when the auth service hangs instead of blocking the page", async () => {
+    vi.useFakeTimers();
+    try {
+      const pending = getCurrentUser(async () => ({ auth: { getClaims: () => new Promise<never>(() => {}) } }));
+      await vi.advanceTimersByTimeAsync(AUTH_TIMEOUT_MS);
+      await expect(pending).resolves.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

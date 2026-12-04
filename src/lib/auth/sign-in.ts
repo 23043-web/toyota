@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AUTH_TIMEOUT_MS, withTimeout } from "@/lib/resilience/timeout";
 import { readSignInForm, type SignInFieldErrors } from "@/lib/validations/auth";
 import { AUTH_UNAVAILABLE_MESSAGE, authErrorMessage, type AuthErrorLike } from "./errors";
 import { safeNextPath } from "./routes";
@@ -52,7 +53,11 @@ export async function performSignIn(
   }
 
   try {
-    const { error } = await client.auth.signInWithPassword(parsed.data);
+    const { error } = await withTimeout(
+      client.auth.signInWithPassword(parsed.data),
+      AUTH_TIMEOUT_MS,
+      "auth.signInWithPassword",
+    );
     if (error) {
       return { ok: false, state: { status: "error", message: authErrorMessage(error), email } };
     }
