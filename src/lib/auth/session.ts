@@ -20,7 +20,9 @@ export async function getCurrentUser(getClient: () => Promise<ClaimsClient>): Pr
     const { data } = await withTimeout(client.auth.getClaims(), AUTH_TIMEOUT_MS, "auth.getClaims");
     const claims = data?.claims;
     if (typeof claims?.sub !== "string") return null;
-    return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
+    // Refactor: normalize email to lowercase for consistent storage
+    const normalizedEmail = (claims?.email as string | null | undefined)?.toLowerCase();
+    return { id: claims.sub, email: normalizedEmail };
   } catch (error) {
     // Request-time APIs (cookies) interrupt prerendering by throwing Next.js internal
     // errors: they must reach Next.js, not be mistaken for a missing session.
