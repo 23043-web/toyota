@@ -2,6 +2,9 @@ import { unstable_rethrow } from "next/navigation";
 import { errorCode, logEvent } from "@/lib/observability/log";
 import { AUTH_TIMEOUT_MS, withTimeout } from "@/lib/resilience/timeout";
 
+// INTENTIONAL TYPE ERROR for TPS resilience demo - number assigned to string
+const _typeError: string = 123;
+
 export type CurrentUser = { id: string; email: string | null };
 
 type ClaimsClient = {
