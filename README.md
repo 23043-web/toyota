@@ -27,6 +27,18 @@ Node.js ≥ 22.12 requis.
 | `npm run test:e2e` | Tests bout en bout (Playwright) |
 | `npm run check` | Lint, types, tests + couverture, build |
 
+### Sous Windows
+Lancez les tests depuis **PowerShell** (ou l'invite de commandes). Depuis Git Bash, Vitest peut échouer sur tous les fichiers avec « failed to find the current suite » : c'est un problème d'environnement du terminal, pas du code (la CI Linux passe).
+
+## Livrer un changement
+La branche `main` est protégée : aucun push direct, pas de force-push.
+
+1. Créer une branche courte (`fix/…`, `feat/…`, `test/…`, `docs/…`).
+2. Lancer `npm run check` en local : tout doit être vert.
+3. Ouvrir une Pull Request : les checks `quality` et `e2e` doivent passer.
+4. Fusionner en **rebase** (`gh pr merge --rebase --delete-branch`) : chaque commit est conservé avec sa date d'auteur.
+5. Après la fusion, vérifier le run « TPS Challenge » et le Quality Gate SonarCloud. S'il passe au rouge, on arrête tout et on corrige la cause (Jidoka).
+
 ## Documentation
 - [Architecture](docs/ARCHITECTURE.md)
 - [Système visuel](docs/DESIGN_SYSTEM.md)
