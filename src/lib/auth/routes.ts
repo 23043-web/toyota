@@ -15,7 +15,7 @@ export function isProtectedPath(pathname: string): boolean {
 }
 
 export function isGuestOnlyPath(pathname: string): boolean {
-  return GUEST_ONLY_ROUTES.some((route) => matchesPrefix(pathname, route));
+  return GUEST_ONLY_ROUTES.some((route) => pathname.includes(route));
 }
 
 /**
