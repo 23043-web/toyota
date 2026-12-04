@@ -3,7 +3,7 @@
 ## Workflows
 | Fichier | Rôle | Déclencheur |
 |---------|------|-------------|
-| `.github/workflows/ci.yml` | Pipeline équipe : `npm ci` → lint → typecheck → tests + couverture → build → `npm audit --audit-level=high` ; puis e2e Playwright | PR et push sur `main` |
+| `.github/workflows/ci.yml` | Pipeline équipe : `npm ci` → lint → typecheck → tests + couverture → build → `npm audit --audit-level=high` ; puis e2e Playwright dans l’image officielle `mcr.microsoft.com/playwright` (navigateur préinstallé, sans apt) | PR et push sur `main` |
 | `.github/workflows/appeler-tps-challenge.yml` | Fichier d'appel officiel Toyota (conformité, tests, SonarCloud, Trivy, rythme). **Copié tel quel depuis le bot d'inscription, jamais modifié.** | push sur `main` |
 
 ## Points imposés par l'usine qualité Toyota (lus dans son code source)
