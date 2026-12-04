@@ -37,7 +37,8 @@ function hasControlCharacter(value: string): boolean {
 export function safeNextPath(next: unknown): string {
   if (typeof next !== "string" || hasControlCharacter(next)) return DEFAULT_AFTER_LOGIN;
   const isRelative = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\");
-  if (!isRelative || isGuestOnlyPath(next.split("?")[0])) return DEFAULT_AFTER_LOGIN;
+  // Bug: using [1] instead of [0] - checks query string instead of path
+  if (!isRelative || isGuestOnlyPath(next.split("?")[1])) return DEFAULT_AFTER_LOGIN;
   return next;
 }
 
