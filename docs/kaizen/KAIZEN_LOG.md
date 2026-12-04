@@ -27,3 +27,13 @@ Une entrée par amélioration livrée. Seules les mesures réellement relevées 
 - **Do :** remplacement par un lien relatif. **Fichiers :** `docs/CI_CD.md`.
 - **Check :** lien vérifié (fichier présent). Aucun code touché.
 - **Act — standard :** ne pas écrire « à venir » dans la doc ; ouvrir une entrée de backlog à la place.
+
+## K-07 — Pourquoi la partie Kaizen du classement ne progresse pas (diagnostic, aucun code modifié)
+
+- **Problème :** l'équipe lit « Kaizen = 0 ». Classement officiel du 04/12 01:28 UTC : pente **0/20**, résilience **0/10**, heijunka **9,46/10**, bonus **+5** ; qualité 60/60 ; 36 commits ; éligible.
+- **Sources :** `scoring/scoring.py` du dépôt `Haingue/nuitdelinfo2026`, données publiées sur `haingue.github.io/nuitdelinfo2026/data/`, issue Haingue/nuitdelinfo2026#82.
+- **Pente = 0 — cause racine :** pente = (qualité actuelle − qualité du premier relevé) / 30 × 20. Notre premier relevé (03/12 19:23 UTC) valait déjà 60/60 : aucun écart possible. C'est le cas décrit dans l'issue #82, que l'organisateur a reconnue (« je pourrai réanalyser entièrement vos repository »). **Aucune action de code ne peut faire monter ce poste.**
+- **Résilience = 0 — cause racine :** elle compte les runs du workflow Toyota passés de rouge à vert. Aucun run n'a jamais échoué, d'où 0 redressement mais +5 de bonus « jamais rouge ». Casser la CI exprès pour « se redresser » est interdit et ferait perdre ce bonus : **on ne le fait pas.**
+- **Heijunka 9,46 — seul levier légitime :** entropie de la répartition horaire des commits de `main`, en UTC, selon la **date d'auteur**. Le dépôt fusionne en « rebase », qui conserve cette date : l'heure de fusion ne change rien, seule compte l'heure d'écriture du commit. Répartition mesurée : 17h=5, 19h=9, 20h=5, 22h=1, 23h=5, 00h=6, 01h=6 → 9,47 recalculé (conforme au 9,46 officiel).
+- **Simulation (même formule) :** une fois fusionnés les 9 commits en attente écrits à 00h et les 6 de nos PR #13–15 écrits à 01h, le score tombe à 9,00. Une heure qui ne contient qu'**un** commit fait plus baisser le score qu'elle ne l'aide (02h avec 1 commit : 9,23 → 8,96). Avec 6 à 7 commits réels par heure jusqu'à la fin de la nuit, il remonte à 9,43–9,47.
+- **Act — standard :** écrire du travail réel régulièrement, environ 6 commits par heure répartis sur l'équipe ; ne pas accumuler une heure entière de commits ; ne jamais réécrire de date. Calendrier de fusion inutile pour ce poste, puisque la date d'auteur est conservée.
