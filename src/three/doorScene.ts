@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
+import { createRandom } from '../lib/random';
 
 /**
  * DoorScene — the museum's front door, and the researcher who opens it.
@@ -245,15 +246,16 @@ export class DoorScene {
 
     // black ink dust drifting in the daylight shaft
     const COUNT = 240;
+    const random = createRandom(2006);
     this.dustBase = new Float32Array(COUNT * 3);
     this.dustPhase = new Float32Array(COUNT);
     const positions = new Float32Array(COUNT * 3);
     for (let i = 0; i < COUNT; i++) {
-      const x = (Math.random() - 0.5) * 5.2;
-      const y = 0.1 + Math.random() * 4.6;
-      const z = -2.4 + Math.random() * 5.2;
+      const x = (random() - 0.5) * 5.2;
+      const y = 0.1 + random() * 4.6;
+      const z = -2.4 + random() * 5.2;
       this.dustBase.set([x, y, z], i * 3);
-      this.dustPhase[i] = Math.random() * Math.PI * 2;
+      this.dustPhase[i] = random() * Math.PI * 2;
       positions.set([x, y, z], i * 3);
     }
     const dustGeo = new THREE.BufferGeometry();

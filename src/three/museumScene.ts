@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Researcher, box } from './doorScene';
+import { createRandom } from '../lib/random';
 
 /**
  * MuseumScene — the whole museum as one continuous 3D space.
@@ -342,15 +343,16 @@ export class MuseumScene {
 
   private buildDust() {
     const COUNT = 380;
+    const random = createRandom(2046);
     this.dustBase = new Float32Array(COUNT * 3);
     this.dustPhase = new Float32Array(COUNT);
     const positions = new Float32Array(COUNT * 3);
     for (let i = 0; i < COUNT; i++) {
-      const x = (Math.random() - 0.5) * 8;
-      const y = 0.2 + Math.random() * 4.4;
-      const z = 2 - Math.random() * 86;
+      const x = (random() - 0.5) * 8;
+      const y = 0.2 + random() * 4.4;
+      const z = 2 - random() * 86;
       this.dustBase.set([x, y, z], i * 3);
-      this.dustPhase[i] = Math.random() * Math.PI * 2;
+      this.dustPhase[i] = random() * Math.PI * 2;
       positions.set([x, y, z], i * 3);
     }
     const geo = new THREE.BufferGeometry();
