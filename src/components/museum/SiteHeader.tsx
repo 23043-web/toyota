@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { Play, Zap, ZapOff } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, Play, X, Zap, ZapOff } from 'lucide-react';
 import { isReducedMotion, setForcedReducedMotion, subscribeReducedMotion } from '../../lib/motion';
 import { scrollToTarget } from '../../lib/scroll';
 
@@ -10,12 +10,15 @@ const NAV = [
   { href: '#archives', label: 'Archives' },
   { href: '#salles', label: 'Les Salles' },
   { href: '#collections', label: 'Collections' },
+  { href: '#manifeste', label: 'Manifeste' },
   { href: '#epilogue', label: 'Épilogue' },
 ];
 
 export function SiteHeader({ progress, onStartTour }: { progress: number; onStartTour: () => void }) {
   const [scrolled, setScrolled] = useState(() => window.scrollY > 32);
   const [reduced, setReduced] = useState(isReducedMotion());
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const summaryTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 32);
@@ -26,6 +29,22 @@ export function SiteHeader({ progress, onStartTour }: { progress: number; onStar
       unsub();
     };
   }, []);
+
+  useEffect(() => {
+    if (!summaryOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setSummaryOpen(false);
+      summaryTriggerRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [summaryOpen]);
+
+  function navigate(href: string) {
+    setSummaryOpen(false);
+    scrollToTarget(href, 1.8);
+  }
 
   return (
     <header
@@ -56,16 +75,16 @@ export function SiteHeader({ progress, onStartTour }: { progress: number; onStar
           </span>
         </a>
 
-        <nav aria-label="Navigation principale" className="hidden items-center gap-7 xl:flex">
+        <nav aria-label="Navigation principale" className="hidden items-center gap-5 xl:flex">
           {NAV.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={(e) => {
                 e.preventDefault();
-                scrollToTarget(item.href, 1.8);
+                navigate(item.href);
               }}
-              className="text-[13px] uppercase tracking-[0.18em] text-[hsl(var(--muted))] underline-offset-4 transition-colors duration-300 hover:text-[hsl(var(--blue-deep))] hover:underline hover:decoration-[hsl(var(--blue-deep)/0.5)]"
+              className="whitespace-nowrap text-[13px] uppercase tracking-[0.18em] text-[hsl(var(--muted))] underline-offset-4 transition-colors duration-300 hover:text-[hsl(var(--blue-deep))] hover:underline hover:decoration-[hsl(var(--blue-deep)/0.5)]"
             >
               {item.label}
             </a>
@@ -94,6 +113,42 @@ export function SiteHeader({ progress, onStartTour }: { progress: number; onStar
           </button>
         </div>
       </div>
+
+      <div className="mx-auto flex max-w-7xl justify-end px-4 pb-2 pt-1 sm:px-5 md:px-8 xl:hidden">
+        <button
+          ref={summaryTriggerRef}
+          type="button"
+          aria-expanded={summaryOpen}
+          aria-controls="museum-summary"
+          onClick={() => setSummaryOpen((open) => !open)}
+          className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-[#f8fafc]/90 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[hsl(var(--blue-deep))]"
+        >
+          {summaryOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
+          Sommaire
+        </button>
+      </div>
+
+      {summaryOpen && (
+        <nav
+          id="museum-summary"
+          aria-label="Sommaire du musée"
+          className="absolute inset-x-4 top-full mt-1 grid grid-cols-2 gap-1 border border-[hsl(var(--border))] bg-[#f8fafc] p-3 shadow-[0_18px_45px_-20px_rgba(18,30,56,0.45)] sm:left-auto sm:w-96 sm:grid-cols-3"
+        >
+          {NAV.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(event) => {
+                event.preventDefault();
+                navigate(item.href);
+              }}
+              className="flex min-h-11 items-center justify-center px-2 py-2 text-center text-xs font-semibold uppercase tracking-[0.1em] text-[hsl(var(--ink))] underline-offset-4 hover:bg-[#e8eef5] hover:underline"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      )}
 
       {/* reading progress — one blue line, nothing else */}
       <div className="absolute inset-x-0 bottom-0 h-px bg-[hsl(var(--border))]" aria-hidden="true">

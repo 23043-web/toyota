@@ -26,7 +26,7 @@ gsap.registerPlugin(ScrollTrigger);
  * the complete editorial route available.
  */
 export default function MuseumApp() {
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(isReducedMotion);
   const [immersive, setImmersive] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(isReducedMotion());
   const [webglFailed, setWebglFailed] = useState(false);

@@ -92,6 +92,33 @@ test('la visite guidée se pilote et se ferme au clavier', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: /étape/ })).toHaveCount(0)
 })
 
+test('réactiver les animations après un accès réduit ne rouvre pas les portes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openMuseum(page)
+  await page.getByRole('button', { name: 'Réactiver les animations' }).click()
+
+  await expect(page.getByRole('region', { name: 'Grand hall du musée' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Entrée du musée' })).toHaveCount(0)
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
+})
+
+test('le contrôle manuel arrête et réactive aussi les animations CSS', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await openMuseum(page)
+  const hint = page.locator('.animate-scroll-hint')
+  const marquee = page.locator('[class*="marquee-x_46s"]')
+
+  await page.getByRole('button', { name: 'Réduire les animations' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+  await expect(hint).toHaveCSS('animation-name', 'none')
+  await expect(marquee).toHaveCSS('animation-name', 'none')
+
+  await page.getByRole('button', { name: 'Réactiver les animations' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full')
+  await expect(hint).not.toHaveCSS('animation-name', 'none')
+  await expect(marquee).not.toHaveCSS('animation-name', 'none')
+})
+
 test('le lien d’évitement est le premier arrêt clavier', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
@@ -101,6 +128,31 @@ test('le lien d’évitement est le premier arrêt clavier', async ({ page }) =>
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#contenu$/)
   await expect(page.locator('#contenu')).toBeVisible()
+})
+
+test('le sommaire compact fonctionne au clavier sur mobile et tablette', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openMuseum(page)
+
+  for (const width of [390, 1024]) {
+    await page.setViewportSize({ width, height: 844 })
+    const trigger = page.getByRole('button', { name: 'Sommaire' })
+    await trigger.click()
+    const summary = page.getByRole('navigation', { name: 'Sommaire du musée' })
+    for (const label of ['La Frise', 'Archives', 'Les Salles', 'Collections', 'Manifeste', 'Épilogue']) {
+      await expect(summary.getByRole('link', { name: label, exact: true })).toBeVisible()
+    }
+
+    await page.keyboard.press('Escape')
+    await expect(summary).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await summary.getByRole('link', { name: 'Archives', exact: true }).click()
+    await expect(summary).toHaveCount(0)
+    await expect(page.locator('#archives')).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
 })
 
 test('la page d’accueil ne présente aucune violation WCAG automatisée', async ({ page }) => {

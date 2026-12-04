@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setForcedReducedMotion } from '../../lib/motion'
 
@@ -25,7 +25,7 @@ describe('SiteHeader', () => {
     fireEvent.click(screen.getByRole('link', { name: /Musée des Réussites/ }))
     expect(scroll.scrollToTarget).toHaveBeenLastCalledWith('#hall', 1.6)
 
-    for (const label of ['La Frise', 'Archives', 'Les Salles', 'Collections', 'Épilogue']) {
+    for (const label of ['La Frise', 'Archives', 'Les Salles', 'Collections', 'Manifeste', 'Épilogue']) {
       fireEvent.click(screen.getByRole('link', { name: label }))
     }
     expect(scroll.scrollToTarget.mock.calls.slice(1)).toEqual([
@@ -33,11 +33,34 @@ describe('SiteHeader', () => {
       ['#archives', 1.8],
       ['#salles', 1.8],
       ['#collections', 1.8],
+      ['#manifeste', 1.8],
       ['#epilogue', 1.8],
     ])
 
     fireEvent.click(screen.getByRole('button', { name: /Visite guidée/ }))
     expect(onStartTour).toHaveBeenCalledOnce()
+  })
+
+  it('rend le sommaire compact navigable au clavier et le ferme après sélection', () => {
+    render(<SiteHeader progress={0} onStartTour={vi.fn()} />)
+    const trigger = screen.getByRole('button', { name: 'Sommaire' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(trigger)
+    const summary = screen.getByRole('navigation', { name: 'Sommaire du musée' })
+    for (const label of ['La Frise', 'Archives', 'Les Salles', 'Collections', 'Manifeste', 'Épilogue']) {
+      expect(within(summary).getByRole('link', { name: label })).toBeVisible()
+    }
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('navigation', { name: 'Sommaire du musée' })).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(trigger)
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Sommaire du musée' })).getByRole('link', { name: 'Archives' }))
+    expect(scroll.scrollToTarget).toHaveBeenLastCalledWith('#archives', 1.8)
+    expect(screen.queryByRole('navigation', { name: 'Sommaire du musée' })).not.toBeInTheDocument()
   })
 
   it('bascule la préférence de mouvement et écoute les changements externes', () => {
